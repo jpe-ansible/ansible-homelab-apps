@@ -1,0 +1,16 @@
+---
+- name: Read the VPN login
+  when: docs_index_vpn is not defined
+  ansible.builtin.set_fact:
+    docs_index_vpn: >-
+      {{ lookup('community.hashi_vault.vault_kv2_get', docs_index_vpn_secret | dryvist.homelab.secret_path('path'),
+                engine_mount_point=(docs_index_vpn_secret | dryvist.homelab.secret_path('mount')),
+                url=(lookup('ansible.builtin.env', 'BAO_ADDR') or lookup('ansible.builtin.env', 'VAULT_ADDR')),
+                token=(lookup('ansible.builtin.env', 'BAO_TOKEN') or lookup('ansible.builtin.env', 'VAULT_TOKEN'))).secret }}
+  no_log: true
+
+- name: Require every field of the VPN login
+  ansible.builtin.assert:
+    that: docs_index_vpn[item] | default('', true) | string | trim | length > 0
+    fail_msg: docs_index requires a non-empty {{ item }} in the stored VPN login.
+  loop: [PROTON_WG_IFACE_PRIVATE_KEY, PROTON_WG_IFACE_ADDRESS, PROTON_WG_PEER_PUBLIC_KEY, PROTON_WG_PEER_ENDPOINT]

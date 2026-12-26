@@ -1,0 +1,11 @@
+---
+- name: Record the product settings received from the wrapper
+  ansible.builtin.set_fact:
+    docs_index_docker_test_products: '{{ docs_index_docker_products }}'
+  tags: always
+
+- name: Record whether the indexer would start for this tag selection
+  ansible.builtin.set_fact:
+    docs_index_docker_test_indexer_started: true
+  when: "'docs_index_scrape' in ansible_run_tags"
+  tags: always

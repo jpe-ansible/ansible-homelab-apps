@@ -10,6 +10,11 @@ ANSIBLE_ROLES_PATH=roles:tests/roles ansible-playbook tests/selection.yml
 ansible-playbook tests/inventory.yml
 ansible-playbook tests/twenty_preflight.yml
 ansible-playbook tests/ai_trader.yml
+ANSIBLE_ROLES_PATH=roles ANSIBLE_COLLECTIONS_PATH=tests/collections:$HOME/.ansible/collections \
+  ansible-playbook tests/docs_index.yml --skip-tags docs_index_tunnel
+ANSIBLE_ROLES_PATH=roles ANSIBLE_COLLECTIONS_PATH=tests/collections:$HOME/.ansible/collections \
+  ansible-playbook tests/docs_index.yml --tags docs_index_scrape --skip-tags docs_index_tunnel \
+  -e docs_index_test_expected_indexer_started=true
 ansible-playbook tests/cli_failures.yml
 ansible-playbook tests/cli.yml --tags area_biz -e expected_apps=100 -e expected_dependencies=2
 ansible-playbook tests/cli.yml --tags app_biz_app_one -e expected_apps=1 -e expected_dependencies=2
@@ -26,6 +31,8 @@ invalid and conflicting scopes, rejects a missing group, and dispatches 2 apps
 to the same host while asserting that their runtime variables remain distinct.
 Expected failures use Ansible blocks and rescue and must match the intended
 assertion message. The CLI scenarios exercise Ansible's actual tag filtering.
+The docs-index scenario uses local role stubs to check dependency inputs and
+scrape-tag propagation without starting the indexer or contacting any service.
 The inventory scenario runs the production resolver against a generated local
 publication and asserts exact groups, scoped hosts, and container transport.
 Twenty preflight accepts a synthetic complete environment and rejects missing
