@@ -1,0 +1,51 @@
+---
+- name: Validate docs-index settings
+  ansible.builtin.import_tasks: preflight.yml
+
+- name: Look for the tunnel device in the guest
+  ansible.builtin.stat:
+    path: /dev/net/tun
+  register: _docs_index_tun
+  tags: docs_index_tunnel
+
+- name: Attach the tunnel device and restart the guest when needed
+  when: not _docs_index_tun.stat.exists
+  tags: docs_index_tunnel
+  block:
+    - name: Attach the device on the node
+      ansible.builtin.include_role:
+        name: jacobpevans.proxmox.protected_pct_set
+      vars:
+        ansible_connection: ssh
+        ansible_become: false
+        protected_pct_set_vmid: '{{ proxmox_vmid }}'
+        protected_pct_set_option: --dev0
+        protected_pct_set_value: /dev/net/tun
+
+    - name: Restart the guest on the node
+      ansible.builtin.command:
+        argv: [pct, reboot, '{{ proxmox_vmid }}', --timeout, '60']
+      changed_when: true
+      vars:
+        ansible_connection: ssh
+        ansible_become: false
+
+    - name: Wait for the guest
+      ansible.builtin.wait_for_connection:
+        timeout: 120
+
+- name: Preserve the product list for the collection role
+  ansible.builtin.set_fact:
+    _docs_index_docker_products: '{{ docs_index_docker_products }}'
+
+- name: Install the documentation index through its maintained collection
+  ansible.builtin.include_role:
+    name: jacobpevans.ai_apps.docs_index_docker
+    apply:
+      tags: always
+  vars:
+    docs_index_docker_products: '{{ _docs_index_docker_products }}'
+    vpn_exit_docker_private_key: '{{ docs_index_secret_values.vpn_private_key }}'
+    vpn_exit_docker_address: '{{ docs_index_secret_values.vpn_address }}'
+    vpn_exit_docker_peer_public_key: '{{ docs_index_secret_values.vpn_peer_public_key }}'
+    vpn_exit_docker_peer_endpoint: '{{ docs_index_secret_values.vpn_peer_endpoint }}'

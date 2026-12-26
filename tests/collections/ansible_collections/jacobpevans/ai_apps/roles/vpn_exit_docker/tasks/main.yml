@@ -1,0 +1,10 @@
+---
+- name: Record the WireGuard values received through the app role dependency
+  ansible.builtin.set_fact:
+    vpn_exit_docker_test_values:
+      vpn_exit_docker_private_key: '{{ vpn_exit_docker_private_key }}'
+      vpn_exit_docker_address: '{{ vpn_exit_docker_address }}'
+      vpn_exit_docker_peer_public_key: '{{ vpn_exit_docker_peer_public_key }}'
+      vpn_exit_docker_peer_endpoint: '{{ vpn_exit_docker_peer_endpoint }}'
+  no_log: true
+  tags: always

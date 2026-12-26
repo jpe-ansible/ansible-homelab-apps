@@ -105,3 +105,14 @@ The shared runner supplies `BAO_ADDR` and `BAO_TOKEN`;
 standard `VAULT_ADDR` and `VAULT_TOKEN` are accepted as fallbacks. The returned
 document's `apps_runtime` map becomes the runtime interface. Explicit runtime
 extra vars take precedence. No credentials are supplied by this repository.
+
+## docs_index
+
+`docs_index` has no web page or ingress route. Normal runs do not fetch
+documentation; `docs_index_scrape` opts into indexing and refresh.
+
+Its catalog entry uses `area: biz`, `enabled: true`, `role: docs_index`,
+`host_group: docs_index`, `infrastructure: [biz_docker]`, and `dependencies: []`.
+Tag its guest `docs_index`. The guest's `secret_paths` must contain
+`vpn_private_key`, `vpn_address`, `vpn_peer_public_key`, and `vpn_peer_endpoint`;
+the adapter passes those values to the VPN role.

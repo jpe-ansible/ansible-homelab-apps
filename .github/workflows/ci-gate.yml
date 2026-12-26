@@ -61,6 +61,17 @@ jobs:
       - name: Verify AI-Trader preflight
         if: matrix.shard == 'runtime'
         run: ansible-playbook tests/ai_trader.yml
+      - name: Verify Docs Index wrapper without scrape
+        if: matrix.shard == 'runtime'
+        run: >-
+          ANSIBLE_ROLES_PATH=roles ANSIBLE_COLLECTIONS_PATH=tests/collections:$HOME/.ansible/collections
+          ansible-playbook tests/docs_index.yml --skip-tags docs_index_tunnel
+      - name: Verify Docs Index scrape tag propagation
+        if: matrix.shard == 'runtime'
+        run: >-
+          ANSIBLE_ROLES_PATH=roles ANSIBLE_COLLECTIONS_PATH=tests/collections:$HOME/.ansible/collections
+          ansible-playbook tests/docs_index.yml --tags docs_index_scrape --skip-tags docs_index_tunnel
+          -e docs_index_test_expected_indexer_started=true
       - name: Verify optional runtime source
         if: matrix.shard == 'runtime'
         run: ansible-playbook tests/runtime_source.yml
