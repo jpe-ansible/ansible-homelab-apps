@@ -20,6 +20,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     env:
+      ANSIBLE_COLLECTIONS_PATH: .ansible/collections
       ANSIBLE_ROLES_PATH: roles:tests/roles
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -30,8 +31,14 @@ jobs:
           python-version: '3.14.11'
       - name: Install test dependencies
         run: pip install -r requirements-ci.txt
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: .ansible/collections
+          key: collections-${{ hashFiles('requirements.yml') }}
       - name: Install collections
-        run: ansible-galaxy collection install -r requirements.yml
+        run: |
+          rm -rf .ansible/collections/ansible_collections/dryvist/homelab
+          ansible-galaxy collection install -r requirements.yml -p .ansible/collections
       - name: Lint Ansible
         run: ansible-lint
       - name: Validate site syntax
