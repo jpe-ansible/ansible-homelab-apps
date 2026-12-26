@@ -16,9 +16,13 @@ permissions:
 
 jobs:
   contracts:
-    name: Ansible Contracts
+    name: Ansible Contracts (${{ matrix.shard }})
     runs-on: ubuntu-26.04
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [catalog, runtime]
     env:
       ANSIBLE_COLLECTIONS_PATH: .ansible/collections
       ANSIBLE_ROLES_PATH: roles:tests/roles
@@ -40,36 +44,52 @@ jobs:
           rm -rf .ansible/collections/ansible_collections/dryvist/homelab
           ansible-galaxy collection install -r requirements.yml -p .ansible/collections
       - name: Lint Ansible
+        if: matrix.shard == 'catalog'
         run: ansible-lint
       - name: Validate site syntax
+        if: matrix.shard == 'catalog'
         run: ansible-playbook playbooks/site.yml --syntax-check
       - name: Verify catalog scale and runtime isolation
+        if: matrix.shard == 'catalog'
         run: ansible-playbook tests/selection.yml
       - name: Verify managed inventory
+        if: matrix.shard == 'runtime'
         run: ansible-playbook tests/inventory.yml
       - name: Verify Twenty preflight
+        if: matrix.shard == 'runtime'
         run: ansible-playbook tests/twenty_preflight.yml
       - name: Verify AI-Trader preflight
+        if: matrix.shard == 'runtime'
         run: ansible-playbook tests/ai_trader.yml
       - name: Verify optional runtime source
+        if: matrix.shard == 'runtime'
         run: ansible-playbook tests/runtime_source.yml
       - name: Verify guest observability baseline
+        if: matrix.shard == 'runtime'
         run: ansible-playbook tests/observability.yml
       - name: Verify rejected CLI selections
+        if: matrix.shard == 'runtime'
         run: ansible-playbook tests/cli_failures.yml
       - name: Verify business area tag
+        if: matrix.shard == 'catalog'
         run: ansible-playbook tests/cli.yml --tags area_biz -e expected_apps=100 -e expected_dependencies=2
       - name: Verify exact application tag
+        if: matrix.shard == 'catalog'
         run: ansible-playbook tests/cli.yml --tags app_biz_app_one -e expected_apps=1 -e expected_dependencies=2
       - name: Verify underscore area tag
+        if: matrix.shard == 'catalog'
         run: ansible-playbook tests/cli.yml --tags area_home_space -e expected_apps=1 -e expected_dependencies=1
       - name: Verify all enabled applications
+        if: matrix.shard == 'runtime'
         run: ansible-playbook tests/cli.yml -e apps_scope=all -e expected_apps=101 -e expected_dependencies=3
       - name: Verify shared contract all selection
+        if: matrix.shard == 'runtime'
         run: ansible-playbook tests/cli.yml -e @tests/vars/shared_all.yml
       - name: Verify shared contract area selection
+        if: matrix.shard == 'runtime'
         run: ansible-playbook tests/cli.yml -e @tests/vars/shared_area.yml
       - name: Verify shared contract application selection
+        if: matrix.shard == 'runtime'
         run: ansible-playbook tests/cli.yml -e @tests/vars/shared_app.yml
 
   gate:
