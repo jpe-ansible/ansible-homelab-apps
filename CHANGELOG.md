@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.5](https://github.com/jpe-ansible/ansible-business/compare/v0.7.4...v0.7.5) (2026-12-26)
+
+
+### Performance Improvements
+
+* **ci:** cache and parallelize Ansible contract checks ([#28](https://github.com/jpe-ansible/ansible-business/issues/28)) ([31a2c71](https://github.com/jpe-ansible/ansible-business/commit/31a2c718d81935cd5da856d0a4966bd5b785da6c))
+
 ## [0.7.4](https://github.com/jpe-ansible/ansible-business/compare/v0.7.3...v0.7.4) (2026-12-25)
 
 
