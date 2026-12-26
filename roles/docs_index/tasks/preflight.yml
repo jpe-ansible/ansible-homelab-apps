@@ -1,33 +1,16 @@
 ---
-- name: Read the WireGuard secrets referenced by the guest inventory
+- name: Read the VPN login
+  when: docs_index_vpn is not defined
   ansible.builtin.set_fact:
-    _docs_index_read_secret_values: >-
-      {{ _docs_index_read_secret_values | default({}) | combine({item.key:
-           lookup('community.hashi_vault.vault_kv2_get', item.value.path,
-                  engine_mount_point=item.value.mount,
-                  url=(lookup('ansible.builtin.env', 'BAO_ADDR') or lookup('ansible.builtin.env', 'VAULT_ADDR')),
-                  token=(lookup('ansible.builtin.env', 'BAO_TOKEN') or lookup('ansible.builtin.env', 'VAULT_TOKEN'))
-           ).secret[item.value.field]}) }}
-  loop: >-
-    {{ docs_index_guest.secret_paths | default({}) | dict2items
-       | selectattr('key', 'in', ['vpn_private_key', 'vpn_address', 'vpn_peer_public_key', 'vpn_peer_endpoint'])
-       | rejectattr('key', 'in', docs_index_secret_values.keys() | list) | list }}
-  loop_control:
-    label: '{{ item.key }}'
+    docs_index_vpn: >-
+      {{ lookup('community.hashi_vault.vault_kv2_get', docs_index_vpn_secret | dryvist.homelab.secret_path('path'),
+                engine_mount_point=(docs_index_vpn_secret | dryvist.homelab.secret_path('mount')),
+                url=(lookup('ansible.builtin.env', 'BAO_ADDR') or lookup('ansible.builtin.env', 'VAULT_ADDR')),
+                token=(lookup('ansible.builtin.env', 'BAO_TOKEN') or lookup('ansible.builtin.env', 'VAULT_TOKEN'))).secret }}
   no_log: true
 
-- name: Combine the inventory secrets with explicit test values
-  ansible.builtin.set_fact:
-    docs_index_secret_values: '{{ _docs_index_read_secret_values | default({}) | combine(docs_index_secret_values) }}'
-  no_log: true
-
-- name: Require all four WireGuard values
+- name: Require every field of the VPN login
   ansible.builtin.assert:
-    that:
-      - docs_index_secret_values.vpn_private_key | default('', true) | string | trim | length > 0
-      - docs_index_secret_values.vpn_address | default('', true) | string | trim | length > 0
-      - docs_index_secret_values.vpn_peer_public_key | default('', true) | string | trim | length > 0
-      - docs_index_secret_values.vpn_peer_endpoint | default('', true) | string | trim | length > 0
-    fail_msg: >-
-      docs_index requires non-empty values referenced by the guest's secret_paths:
-      vpn_private_key, vpn_address, vpn_peer_public_key, and vpn_peer_endpoint.
+    that: docs_index_vpn[item] | default('', true) | string | trim | length > 0
+    fail_msg: docs_index requires a non-empty {{ item }} in the stored VPN login.
+  loop: [PROTON_WG_IFACE_PRIVATE_KEY, PROTON_WG_IFACE_ADDRESS, PROTON_WG_PEER_PUBLIC_KEY, PROTON_WG_PEER_ENDPOINT]

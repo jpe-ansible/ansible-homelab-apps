@@ -1,6 +1,6 @@
-docs_index_inventory: '{{ hostvars["localhost"].tofu_data }}'
-docs_index_guest: '{{ docs_index_inventory.containers[inventory_hostname] }}'
-docs_index_secret_values: {}
+# Where the VPN login is stored. It is an existing login, so it is never listed in the guest's
+# secret_paths: the guest stack generates a password into every entry there.
+docs_index_vpn_secret: {zone: ext-saas, service: protonvpn, instance: freellmapi, access: rw}
 
 # Cribl serves the newest version without a number in the address and every older one with it.
 docs_index_docker_products:

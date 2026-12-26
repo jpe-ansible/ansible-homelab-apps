@@ -45,7 +45,7 @@
       tags: always
   vars:
     docs_index_docker_products: '{{ _docs_index_docker_products }}'
-    vpn_exit_docker_private_key: '{{ docs_index_secret_values.vpn_private_key }}'
-    vpn_exit_docker_address: '{{ docs_index_secret_values.vpn_address }}'
-    vpn_exit_docker_peer_public_key: '{{ docs_index_secret_values.vpn_peer_public_key }}'
-    vpn_exit_docker_peer_endpoint: '{{ docs_index_secret_values.vpn_peer_endpoint }}'
+    vpn_exit_docker_private_key: '{{ docs_index_vpn.PROTON_WG_IFACE_PRIVATE_KEY }}'
+    vpn_exit_docker_address: '{{ docs_index_vpn.PROTON_WG_IFACE_ADDRESS }}'
+    vpn_exit_docker_peer_public_key: '{{ docs_index_vpn.PROTON_WG_PEER_PUBLIC_KEY }}'
+    vpn_exit_docker_peer_endpoint: '{{ docs_index_vpn.PROTON_WG_PEER_ENDPOINT }}'

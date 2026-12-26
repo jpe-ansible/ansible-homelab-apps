@@ -113,6 +113,6 @@ documentation; `docs_index_scrape` opts into indexing and refresh.
 
 Its catalog entry uses `area: biz`, `enabled: true`, `role: docs_index`,
 `host_group: docs_index`, `infrastructure: [biz_docker]`, and `dependencies: []`.
-Tag its guest `docs_index`. The guest's `secret_paths` must contain
-`vpn_private_key`, `vpn_address`, `vpn_peer_public_key`, and `vpn_peer_endpoint`;
-the adapter passes those values to the VPN role.
+Tag its guest `docs_index`. The role reads the VPN login from the secret store
+at `docs_index_vpn_secret`. Never list that login in the guest's `secret_paths`:
+the guest stack generates a password into every entry there.
